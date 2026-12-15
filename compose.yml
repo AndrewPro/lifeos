@@ -1,0 +1,30 @@
+# LifeOS service. Settings and secrets live in .env (copy .env.example, chmod 600).
+# How the container is reached (published port or a reverse proxy) goes in compose.override.yml, which
+# docker compose loads automatically: copy compose.override.example.yml and pick one of its two variants.
+services:
+  lifeos:
+    build:
+      context: .
+      args:
+        LIFEOS_VERSION: ${LIFEOS_VERSION:-dev}
+    image: lifeos:${LIFEOS_VERSION:-dev}
+    container_name: lifeos
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    env_file: .env
+    environment:
+      LIFEOS_INSIGHTS: /insights
+      LIFEOS_ANDROID: /android
+    volumes:
+      - ./data:/data                    # SQLite database (back this up)
+      - ./config:/srv/config:ro         # habits.json / plan.json, falling back to the *.example.json samples
+      - ./insights:/insights:ro         # optional health.json / books.json snapshots (README, "Insights")
+      - ./android-dist:/android:ro      # optional: assetlinks.json, latest.json + APKs from android/release.sh
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

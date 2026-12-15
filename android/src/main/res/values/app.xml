@@ -1,0 +1,12 @@
+<resources>
+    <!-- LifeOS is dark-only: status, navigation and divider all match the page background (CSS bg variable). -->
+    <color name="background">#0d0f14</color>
+    <style name="Launch" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:windowSplashScreenBackground">@color/background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
+    <!-- launch_url and asset_statements are generated from your site in build.gradle. -->
+</resources>

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "wake-up",
+    "name": "Wake Up",
+    "time_label": "6:30am",
+    "description": "Out of bed within 30 minutes of the time.",
+    "kind": "bool",
+    "target": null,
+    "weekly_target": null,
+    "unit": "",
+    "allow_skip": false,
+    "color": "#f1fa8c"
+  },
+  {
+    "id": "bible-am",
+    "name": "Morning Reading",
+    "time_label": "",
+    "description": "Checked automatically when you log a chapter in the reading tracker before noon.",
+    "kind": "bool",
+    "target": null,
+    "weekly_target": null,
+    "unit": "",
+    "allow_skip": false,
+    "color": "#ff79c6"
+  },
+  {
+    "id": "strength",
+    "name": "Strength Training",
+    "time_label": "",
+    "description": "30+ min of resistance training. A short tap marks a rest day (/), which doesn't break the streak.",
+    "kind": "bool",
+    "target": null,
+    "weekly_target": null,
+    "unit": "",
+    "allow_skip": true,
+    "color": "#ffb86c"
+  },
+  {
+    "id": "miles",
+    "name": "Miles Ran",
+    "time_label": "",
+    "description": "Log the miles. 2 mi a day; the weekly goal follows the training plan when one is loaded.",
+    "kind": "number",
+    "target": 2.0,
+    "weekly_target": 12.0,
+    "unit": "mi",
+    "allow_skip": false,
+    "color": "#50fa7b"
+  },
+  {
+    "id": "bible-pm",
+    "name": "Evening Reading",
+    "time_label": "",
+    "description": "Checked automatically when you log a chapter in the reading tracker after noon.",
+    "kind": "bool",
+    "target": null,
+    "weekly_target": null,
+    "unit": "",
+    "allow_skip": false,
+    "color": "#bd93f9"
+  },
+  {
+    "id": "in-bed",
+    "name": "In Bed",
+    "time_label": "10pm",
+    "description": "Lights out within 30 minutes of the time.",
+    "kind": "bool",
+    "target": null,
+    "weekly_target": null,
+    "unit": "",
+    "allow_skip": false,
+    "color": "#8be9fd"
+  }
+]

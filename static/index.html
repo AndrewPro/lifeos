@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d0f14">
+  <meta name="color-scheme" content="dark">
+  <title>LifeOS</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <link rel="preload" href="/static/fonts/inter-600.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div id="authbar" class="authbar" hidden>
+    Signed out. Your check-offs are saved on this device. <a id="signin" href="/auth/login">Sign in</a>
+  </div>
+  <main id="app"></main>
+
+  <nav class="tabbar">
+    <a href="#/" data-view="today"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Today</a>
+    <a href="#/progress" data-view="progress"><svg viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20V8"/></svg>Progress</a>
+    <a href="#/plan" data-view="plan"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Plan</a>
+    <div id="sync" class="sync" data-state="idle" aria-live="polite"><i></i><span></span></div>
+  </nav>
+
+  <dialog id="numsheet" class="sheet">
+    <form id="num-form" method="dialog">
+      <div class="sheet-grab"></div>
+      <h2 id="num-title"></h2>
+      <p id="num-day" class="sub"></p>
+      <div class="num-row">
+        <button type="button" class="step" data-step="-0.5" aria-label="Minus half">−</button>
+        <input id="num-input" type="number" inputmode="decimal" step="0.01" min="0" max="500" placeholder="0" aria-label="Miles">
+        <button type="button" class="step" data-step="0.5" aria-label="Plus half">+</button>
+      </div>
+      <div class="chips">
+        <button type="button" data-v="1">1</button><button type="button" data-v="2">2</button>
+        <button type="button" data-v="2.5">2.5</button><button type="button" data-v="3">3</button>
+        <button type="button" data-v="4">4</button><button type="button" data-v="5">5</button>
+      </div>
+      <div class="sheet-actions">
+        <button value="clear" class="ghost">Clear</button>
+        <button value="cancel" class="ghost">Cancel</button>
+        <button value="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <button id="rest" class="rest-timer" hidden aria-label="Rest timer, tap to hide">Rest <b>0:00</b></button>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

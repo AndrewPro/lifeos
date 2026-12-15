@@ -1,0 +1,15 @@
+.venv
+data
+tests
+.git
+__pycache__
+.pytest_cache
+insights
+.env
+.env.*
+android
+android-dist
+local
+config/*.json
+!config/*.example.json
+compose.override.yml

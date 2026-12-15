@@ -1,0 +1,432 @@
+{
+ "version": 1,
+ "updated": "2026-12-14",
+ "start": "2026-12-14",
+ "race": {
+  "name": "Sample Half Marathon",
+  "date": "2027-02-07",
+  "weekday": "Sunday",
+  "distance_mi": 13.1,
+  "where": "Anytown (edit config/plan.json to set your own race)",
+  "url": "https://example.com/race",
+  "registered": false,
+  "register_by": "2027-01-15",
+  "price_now": "$60",
+  "price_late": "$75 from Jan 16",
+  "goal": "Finish feeling strong. Pick a time goal after week 4."
+ },
+ "easy_hr_cap": 150,
+ "phases": [
+  {
+   "name": "Start",
+   "weeks": [
+    1,
+    2
+   ],
+   "focus": "Build the habit. Every run easy, HR under 150."
+  },
+  {
+   "name": "Base",
+   "weeks": [
+    3,
+    4
+   ],
+   "focus": "Grow the long run by about a mile a week. Strides on Tuesday."
+  },
+  {
+   "name": "Build",
+   "weeks": [
+    5,
+    6
+   ],
+   "focus": "Thursday gets a steady mile; the long run peaks at 8."
+  },
+  {
+   "name": "Taper",
+   "weeks": [
+    7,
+    8
+   ],
+   "focus": "Cut volume, keep the routine, sleep. Race on Sunday."
+  }
+ ],
+ "lift_days": [
+  "mon",
+  "wed",
+  "fri"
+ ],
+ "lift_by_day": {
+  "mon": "A",
+  "wed": "B",
+  "fri": "C"
+ },
+ "lifts": {
+  "A": {
+   "name": "Squat · Bench · Row",
+   "items": [
+    {
+     "ex": "Back Squat",
+     "sets": 3,
+     "reps": "5",
+     "load": "135 lb"
+    },
+    {
+     "ex": "Bench Press",
+     "sets": 3,
+     "reps": "5",
+     "load": "95 lb"
+    },
+    {
+     "ex": "Barbell Row",
+     "sets": 3,
+     "reps": "8",
+     "load": "95 lb"
+    },
+    {
+     "ex": "Hanging Leg Raise",
+     "sets": 2,
+     "reps": "10",
+     "load": "BW"
+    }
+   ]
+  },
+  "B": {
+   "name": "Hinge · Press · Pull",
+   "items": [
+    {
+     "ex": "Romanian Deadlift",
+     "sets": 3,
+     "reps": "8",
+     "load": "135 lb"
+    },
+    {
+     "ex": "Overhead Press",
+     "sets": 3,
+     "reps": "5",
+     "load": "65 lb"
+    },
+    {
+     "ex": "Pull-ups",
+     "sets": 3,
+     "reps": "5–8",
+     "load": "BW"
+    },
+    {
+     "ex": "Push-ups",
+     "sets": 2,
+     "reps": "15",
+     "load": "BW"
+    }
+   ]
+  },
+  "C": {
+   "name": "Front Squat · Incline · Row",
+   "items": [
+    {
+     "ex": "Front Squat",
+     "sets": 3,
+     "reps": "5",
+     "load": "95 lb"
+    },
+    {
+     "ex": "Incline Bench",
+     "sets": 3,
+     "reps": "8",
+     "load": "85 lb"
+    },
+    {
+     "ex": "Barbell Row",
+     "sets": 3,
+     "reps": "8",
+     "load": "95 lb"
+    },
+    {
+     "ex": "Calf Raises",
+     "sets": 3,
+     "reps": "12",
+     "load": "95 lb"
+    }
+   ]
+  }
+ },
+ "morning": "Up → run → lift right after → done in about 90 minutes",
+ "floor": "Bad morning? Do the floor: 20 min easy run, or the first lift for 3 sets. It still counts.",
+ "rest_note": "No run, no lift. Walk, stretch, sleep.",
+ "rest_labels": {},
+ "rules": [
+  "Run first, lift after.",
+  "Easy means conversational: HR under 150. If it climbs, walk.",
+  "Missed a run? Don't make it up. Do the next one.",
+  "Repeat a week if anything hurts.",
+  "Lifting: add 5 lb when every set hits the top reps cleanly. Never grind."
+ ],
+ "weeks": [
+  {
+   "n": 1,
+   "start": "2026-12-14",
+   "phase": "Start",
+   "total": 8,
+   "runs": [
+    {
+     "day": "mon",
+     "mi": 2,
+     "type": "easy"
+    },
+    {
+     "day": "tue",
+     "mi": 2,
+     "type": "easy"
+    },
+    {
+     "day": "thu",
+     "mi": 2,
+     "type": "easy"
+    },
+    {
+     "day": "sat",
+     "mi": 2,
+     "type": "long easy"
+    }
+   ],
+   "note": "Every run easy. The win is showing up, not distance.",
+   "lift_note": "Full sets at the plan's starting loads."
+  },
+  {
+   "n": 2,
+   "start": "2026-12-21",
+   "phase": "Start",
+   "total": 9,
+   "runs": [
+    {
+     "day": "mon",
+     "mi": 2,
+     "type": "easy"
+    },
+    {
+     "day": "tue",
+     "mi": 2,
+     "type": "easy"
+    },
+    {
+     "day": "thu",
+     "mi": 2,
+     "type": "easy"
+    },
+    {
+     "day": "sat",
+     "mi": 3,
+     "type": "long easy"
+    }
+   ],
+   "note": "",
+   "lift_note": "Full sets at the plan's starting loads."
+  },
+  {
+   "n": 3,
+   "start": "2026-12-28",
+   "phase": "Base",
+   "total": 11,
+   "runs": [
+    {
+     "day": "mon",
+     "mi": 2,
+     "type": "easy"
+    },
+    {
+     "day": "tue",
+     "mi": 3,
+     "type": "easy + 4 strides"
+    },
+    {
+     "day": "thu",
+     "mi": 2,
+     "type": "easy"
+    },
+    {
+     "day": "sat",
+     "mi": 4,
+     "type": "long easy"
+    }
+   ],
+   "note": "Tuesday adds 4 × 20 s strides at the end.",
+   "lift_note": "Add load when every set hits the top reps."
+  },
+  {
+   "n": 4,
+   "start": "2027-01-04",
+   "phase": "Base",
+   "total": 9,
+   "runs": [
+    {
+     "day": "mon",
+     "mi": 2,
+     "type": "easy"
+    },
+    {
+     "day": "tue",
+     "mi": 2,
+     "type": "easy + 4 strides"
+    },
+    {
+     "day": "thu",
+     "mi": 2,
+     "type": "easy"
+    },
+    {
+     "day": "sat",
+     "mi": 3,
+     "type": "long easy"
+    }
+   ],
+   "note": "Cutback week. Same routine, less distance.",
+   "lift_note": "Add load when every set hits the top reps."
+  },
+  {
+   "n": 5,
+   "start": "2027-01-11",
+   "phase": "Build",
+   "total": 15,
+   "runs": [
+    {
+     "day": "mon",
+     "mi": 3,
+     "type": "easy"
+    },
+    {
+     "day": "tue",
+     "mi": 3,
+     "type": "easy + 4 strides"
+    },
+    {
+     "day": "thu",
+     "mi": 3,
+     "type": "steady"
+    },
+    {
+     "day": "sat",
+     "mi": 6,
+     "type": "long easy"
+    }
+   ],
+   "note": "Thursday becomes steady: middle mile at goal race effort.",
+   "lift_note": "Keep loads; don't chase PRs while miles climb."
+  },
+  {
+   "n": 6,
+   "start": "2027-01-18",
+   "phase": "Build",
+   "total": 18,
+   "runs": [
+    {
+     "day": "mon",
+     "mi": 3,
+     "type": "easy"
+    },
+    {
+     "day": "tue",
+     "mi": 4,
+     "type": "easy + 4 strides"
+    },
+    {
+     "day": "thu",
+     "mi": 3,
+     "type": "steady"
+    },
+    {
+     "day": "sat",
+     "mi": 8,
+     "type": "long + pace finish"
+    }
+   ],
+   "note": "Longest run of the plan: last mile at goal race pace.",
+   "lift_note": "2 sets per exercise. Friday: skip front squat before the long run.",
+   "lift_sets": 2,
+   "skip": {
+    "fri": [
+     "Front Squat"
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "start": "2027-01-25",
+   "phase": "Taper",
+   "total": 14,
+   "runs": [
+    {
+     "day": "mon",
+     "mi": 3,
+     "type": "easy"
+    },
+    {
+     "day": "tue",
+     "mi": 3,
+     "type": "easy + 4 strides"
+    },
+    {
+     "day": "thu",
+     "mi": 3,
+     "type": "easy"
+    },
+    {
+     "day": "sat",
+     "mi": 5,
+     "type": "long easy"
+    }
+   ],
+   "note": "Volume drops. Keep the routine and the sleep.",
+   "lift_note": "Light: 2 sets, ~80% load.",
+   "lift_sets": 2,
+   "lift_pct": 0.8
+  },
+  {
+   "n": 8,
+   "start": "2027-02-01",
+   "phase": "Taper",
+   "total": 7,
+   "runs": [
+    {
+     "day": "mon",
+     "mi": 3,
+     "type": "easy"
+    },
+    {
+     "day": "tue",
+     "mi": 2,
+     "type": "easy + 4 strides"
+    },
+    {
+     "day": "thu",
+     "mi": 2,
+     "type": "easy"
+    },
+    {
+     "day": "sun",
+     "mi": 13.1,
+     "type": "RACE"
+    }
+   ],
+   "note": "Race week. Saturday: rest or a 1 mi shakeout. Sunday: race.",
+   "lift_note": "Monday only, light. No lifting Wed or Fri.",
+   "race": true,
+   "lift_days": [
+    "mon"
+   ],
+   "lift_sets": 2,
+   "lift_pct": 0.8
+  }
+ ],
+ "aliases": {
+  "barbell back squat": "Back Squat",
+  "barbell bench press": "Bench Press",
+  "barbell bent over row": "Barbell Row",
+  "barbell romanian deadlift": "Romanian Deadlift",
+  "overhead barbell press": "Overhead Press",
+  "pull-up": "Pull-ups",
+  "pushups": "Push-ups",
+  "push-up": "Push-ups",
+  "barbell front squat": "Front Squat",
+  "incline barbell bench press": "Incline Bench",
+  "calf raise": "Calf Raises"
+ }
+}

@@ -1,0 +1,30 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Runtime data
+data/
+insights/
+android-dist/
+
+# Private, per-deployment files (committed *.example versions show the format)
+.env
+.env.*
+!.env.example
+compose.override.yml
+config/*.json
+!config/*.example.json
+local/
+.release
+
+# Android signing and build output
+*.jks
+*.keystore
+*.p12
+*.apk
+android/build/
+android/dist/
+android/release.env
+android/assetlinks.json

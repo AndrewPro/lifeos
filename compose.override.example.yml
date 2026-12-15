@@ -1,0 +1,27 @@
+# Copy to compose.override.yml (gitignored) and keep ONE of the two variants below.
+
+# Variant 1: publish a port. Put a TLS-terminating reverse proxy in front for anything beyond localhost.
+services:
+  lifeos:
+    ports:
+      - "127.0.0.1:8000:8000"
+
+# Variant 2: Traefik on an external Docker network. Replace the block above with this one and set
+# LIFEOS_HOST in .env (e.g. LIFEOS_HOST=lifeos.example.com). Adjust the entrypoint, cert resolver and
+# network names to match your Traefik setup.
+#
+# services:
+#   lifeos:
+#     networks: [proxy]
+#     labels:
+#       - "traefik.enable=true"
+#       - "traefik.docker.network=proxy"
+#       - "traefik.http.routers.lifeos.rule=Host(`${LIFEOS_HOST}`)"
+#       - "traefik.http.routers.lifeos.entrypoints=websecure"
+#       - "traefik.http.routers.lifeos.tls=true"
+#       - "traefik.http.routers.lifeos.tls.certresolver=letsencrypt"
+#       - "traefik.http.routers.lifeos.service=lifeos"
+#       - "traefik.http.services.lifeos.loadbalancer.server.port=8000"
+# networks:
+#   proxy:
+#     external: true
