@@ -10,7 +10,7 @@ from authlib.integrations.base_client import OAuthError
 from fastapi.testclient import TestClient
 
 
-def make_client(tmp_path, monkeypatch, mode, **env):
+def make_client(tmp_path, monkeypatch, mode, client=("testclient", 50000), **env):
     monkeypatch.setenv("LIFEOS_DB", str(tmp_path / "t.db"))
     monkeypatch.setenv("LIFEOS_AUTH", mode)
     for k, v in env.items():
@@ -19,11 +19,12 @@ def make_client(tmp_path, monkeypatch, mode, **env):
     importlib.reload(db)
     importlib.reload(auth)
     importlib.reload(main)
-    return TestClient(main.app, base_url="https://lifeos.example.com"), auth, db
+    return TestClient(main.app, base_url="https://lifeos.example.com", client=client), auth, db
 
 
 OIDC = dict(LIFEOS_PUBLIC_URL="https://lifeos.example.com", OIDC_ISSUER="https://idp.example.com/app",
-            OIDC_CLIENT_ID="lifeos", OIDC_CLIENT_SECRET="test-only", LIFEOS_SESSION_SECRET="test-only-secret")
+            OIDC_CLIENT_ID="lifeos", OIDC_CLIENT_SECRET="test-only", LIFEOS_SESSION_SECRET="test-only-secret",
+            LIFEOS_ALLOWED_USERS="alice")
 
 
 def test_none_mode_is_open(tmp_path, monkeypatch):
@@ -51,12 +52,51 @@ def test_oidc_needs_config(tmp_path, monkeypatch):
 
 
 def test_proxy_mode(tmp_path, monkeypatch):
-    c, *_ = make_client(tmp_path, monkeypatch, "proxy", LIFEOS_PROXY_USER_HEADER="X-Test-User",
-                        LIFEOS_ALLOWED_USERS="alice")
+    c, *_ = make_client(tmp_path, monkeypatch, "proxy", client=("172.18.0.2", 40000),
+                        LIFEOS_PROXY_USER_HEADER="X-Test-User", LIFEOS_ALLOWED_USERS="alice",
+                        LIFEOS_TRUSTED_PROXIES="172.18.0.0/24")
     with c:
         assert c.get("/api/state").status_code == 401
         assert c.get("/api/state", headers={"X-Test-User": "mallory"}).status_code == 401
         assert c.get("/api/state", headers={"X-Test-User": "Alice"}).status_code == 200
+
+
+def test_proxy_header_ignored_from_untrusted_peer(tmp_path, monkeypatch):
+    # Another container on the same network talking to LifeOS directly can't fake a user.
+    c, *_ = make_client(tmp_path, monkeypatch, "proxy", client=("172.18.5.9", 40000),
+                        LIFEOS_PROXY_USER_HEADER="X-Test-User", LIFEOS_ALLOWED_USERS="alice",
+                        LIFEOS_TRUSTED_PROXIES="172.18.0.2")
+    with c:
+        assert c.get("/api/state", headers={"X-Test-User": "alice", "X-Forwarded-For": "172.18.0.2"}).status_code == 401
+
+
+def test_proxy_needs_trusted_proxies(tmp_path, monkeypatch):
+    monkeypatch.delenv("LIFEOS_TRUSTED_PROXIES", raising=False)
+    c, *_ = make_client(tmp_path, monkeypatch, "proxy", LIFEOS_ALLOWED_USERS="alice")
+    with pytest.raises(RuntimeError, match="LIFEOS_TRUSTED_PROXIES"):
+        with c:
+            pass
+
+
+def test_empty_allow_list_needs_explicit_opt_in(tmp_path, monkeypatch):
+    env = {**OIDC, "LIFEOS_ALLOWED_USERS": ""}
+    c, *_ = make_client(tmp_path, monkeypatch, "oidc", **env)
+    with pytest.raises(RuntimeError, match="LIFEOS_ALLOWED_USERS"):
+        with c:
+            pass
+    c, *_ = make_client(tmp_path, monkeypatch, "oidc", LIFEOS_ALLOW_ANY_USER="1", **env)
+    with c:
+        assert c.get("/healthz").status_code == 200
+
+
+def test_email_counts_only_when_verified(monkeypatch):
+    monkeypatch.setenv("LIFEOS_ALLOWED_USERS", "alice@example.com")
+    from app import auth
+    importlib.reload(auth)
+    claims = {"sub": "x1", "preferred_username": "mallory", "email": "alice@example.com"}
+    assert not auth._allowed(claims)
+    assert not auth._allowed(claims | {"email_verified": False})
+    assert auth._allowed(claims | {"email_verified": True})
 
 
 def test_oidc_gate_public_and_protected(tmp_path, monkeypatch):

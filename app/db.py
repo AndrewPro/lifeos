@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS habits (
 );
 CREATE TABLE IF NOT EXISTS entries (
     habit_id   TEXT NOT NULL REFERENCES habits(id),
-    day        TEXT NOT NULL,       -- YYYY-MM-DD, America/Los_Angeles
+    day        TEXT NOT NULL,       -- YYYY-MM-DD in LIFEOS_TZ
     state      TEXT NOT NULL CHECK (state IN ('yes', 'no', 'skip')),
     value      REAL,                -- number habits only
     updated_at INTEGER NOT NULL,    -- client epoch ms, last write wins
@@ -145,10 +145,10 @@ def auth_get(c, sid):
     return c.execute("SELECT * FROM auth_sessions WHERE id = ?", (sid,)).fetchone()
 
 
-def auth_create(c, sid, sub, username, refresh_token, access_expires, id_token):
+def auth_create(c, sid, sub, username, refresh_token, access_expires, id_token, max_age=31 * 86400):
     now = int(time.time())
-    # Housekeeping: drop sessions older than the 30-day hard cap.
-    c.execute("DELETE FROM auth_sessions WHERE created < ?", (now - 31 * 86400,))
+    # Housekeeping: drop sessions past the hard cap (LIFEOS_SESSION_MAX_DAYS).
+    c.execute("DELETE FROM auth_sessions WHERE created < ?", (now - max_age,))
     c.execute("INSERT INTO auth_sessions (id, sub, username, refresh_token, id_token, access_expires, created, last_refresh)"
               " VALUES (?,?,?,?,?,?,?,?)", (sid, sub, username, refresh_token, id_token, access_expires, now, now))
 

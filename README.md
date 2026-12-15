@@ -4,6 +4,21 @@ A self-hosted daily habit tracker with a training plan, a lift logger and an opt
 
 > **Beta.** This is a personal project I've been building for myself and it's still in beta. It's provided as is, with no warranty and no liability from my end whatsoever. Use it at your own risk. It's a cool project though, and I'm sharing it as a foundation you can build on top of for your own setup.
 
+> **Made with AI.** The code in this project was generated with Claude Opus 5.5 (Anthropic), with me directing the design, testing it and running it day to day.
+
+## Screenshots
+
+Demo data from the sample config.
+
+<p>
+<img src="docs/screenshots/today.png" width="200" alt="Today: habit cards with score rings">
+<img src="docs/screenshots/habit.png" width="200" alt="Habit detail: score, streaks and weekly total">
+<img src="docs/screenshots/progress.png" width="200" alt="Progress: streaks, consistency and sleep">
+<img src="docs/screenshots/month.png" width="200" alt="Month grid">
+<img src="docs/screenshots/plan-training.png" width="200" alt="Training plan: race countdown and today's session">
+<img src="docs/screenshots/lift.png" width="200" alt="Lift logger">
+</p>
+
 ## Features
 
 - **Habits.** Yes/no habits and number habits (for example miles) with a daily and a weekly target. Press and hold to check off. Habits that allow rest days take a short tap for a rest day (`/`), which doesn't break the streak or lower the score.
@@ -28,7 +43,7 @@ A self-hosted daily habit tracker with a training plan, a lift logger and an opt
 - `android/` is the optional Trusted Web Activity launcher (AndroidX Browser, no WebView).
 - `tests/` has pytest API tests, `node --test` unit tests for the client logic, and Playwright end-to-end scripts.
 
-The whole app is one container with one SQLite file. The day boundary and the reading tracker's noon cutoff use the `America/Los_Angeles` time zone (`TZ` in `static/js/score.js`, `PACIFIC` in `app/scripture.py`). Change both if you live elsewhere.
+The whole app is one container with one SQLite file. The day boundary and the reading tracker's noon cutoff use the time zone in `LIFEOS_TZ` (default UTC). The server passes it to the web app, so both agree.
 
 ## Quick start (local)
 
@@ -68,8 +83,11 @@ Copy `.env.example` to `.env` (`chmod 600 .env`, it holds secrets). Every variab
 | `OIDC_CLIENT_SECRET` | | OIDC client secret. |
 | `OIDC_SCOPES` | `openid profile email offline_access` | Requested scopes. `offline_access` gives a refresh token. |
 | `LIFEOS_SESSION_SECRET` | | Signs the short-lived sign-in cookie. Required for `oidc`. Generate with `openssl rand -hex 32`. |
-| `LIFEOS_ALLOWED_USERS` | (anyone) | Comma-separated usernames (`preferred_username` claim) allowed in. |
+| `LIFEOS_ALLOWED_USERS` | | Who may sign in: comma-separated `preferred_username` or `sub` values (an email counts only when the provider marks it verified). Required for `oidc` and `proxy`. |
+| `LIFEOS_ALLOW_ANY_USER` | off | Set to `1` to let in every account your provider can sign in, instead of an allow-list. |
+| `LIFEOS_TZ` | `UTC` | Time zone (IANA name, for example `America/Chicago`) for day boundaries, streaks and reading times. |
 | `LIFEOS_PROXY_USER_HEADER` | `X-Forwarded-User` | Username header for `proxy` mode. |
+| `LIFEOS_TRUSTED_PROXIES` | | `proxy` mode only, required: your reverse proxy's IP or subnet (comma-separated). The user header is ignored from anyone else. |
 | `LIFEOS_SESSION_MAX_DAYS` | `30` | Hard cap on a session, even while the provider keeps refreshing it. |
 | `LIFEOS_DB` | `data/lifeos.db` (Docker: `/data/lifeos.db`) | SQLite file. |
 | `LIFEOS_CONFIG` | `config/` (Docker: `/srv/config`) | Directory with your `habits.json` and `plan.json`. |
@@ -190,7 +208,7 @@ The issuer is `https://<authentik host>/application/o/<application slug>`. Authe
 
 ### Reverse proxy (`LIFEOS_AUTH=proxy`)
 
-If a forward-auth proxy (an Authentik outpost, Authelia, oauth2-proxy) already authenticates every request, LifeOS can trust the username header it sets (`LIFEOS_PROXY_USER_HEADER`, default `X-Forwarded-User`). This is only safe when the proxy strips that header from client requests and nothing else can reach the container. Leave `/.well-known/assetlinks.json` reachable without sign-in if you use the Android app.
+If a forward-auth proxy (an Authentik outpost, Authelia, oauth2-proxy) already authenticates every request, LifeOS can trust the username header it sets (`LIFEOS_PROXY_USER_HEADER`, default `X-Forwarded-User`). Set `LIFEOS_TRUSTED_PROXIES` to the proxy's IP or subnet: the header is ignored from any other peer, so another container on the same network can't fake a sign-in. The proxy must also strip that header from client requests. Leave uvicorn's `FORWARDED_ALLOW_IPS` at its default in this mode. Leave `/.well-known/assetlinks.json` reachable without sign-in if you use the Android app.
 
 ### No sign-in (`LIFEOS_AUTH=none`)
 
@@ -247,11 +265,11 @@ The launcher component is always `<LIFEOS_APP_ID>.LauncherActivity`, a one-line 
 for f in tests/*.test.mjs; do node --test "$f"; done
 ```
 
-The tests always use the sample config, never your own files. The `tests/e2e_*.py` scripts drive Chrome through Playwright (`/usr/bin/google-chrome`). `e2e_updates.py` starts its own server; run each of the others against a fresh server on the sample config:
+The tests always use the sample config, never your own files. The `tests/e2e_*.py` scripts drive Chrome through Playwright (`/usr/bin/google-chrome`). `e2e_updates.py` starts its own server; run each of the others against a fresh server on the sample config. Their fixed test clocks are in US Pacific time, so start that server with `LIFEOS_TZ=America/Los_Angeles`:
 
 ```bash
 mkdir -p /tmp/lifeos-e2e/conf
-LIFEOS_AUTH=none LIFEOS_CONFIG=/tmp/lifeos-e2e/conf LIFEOS_DB=/tmp/lifeos-e2e/plan.db .venv/bin/uvicorn app.main:app --port 8766 &
+LIFEOS_AUTH=none LIFEOS_TZ=America/Los_Angeles LIFEOS_CONFIG=/tmp/lifeos-e2e/conf LIFEOS_DB=/tmp/lifeos-e2e/plan.db .venv/bin/uvicorn app.main:app --port 8766 &
 .venv/bin/python tests/e2e_plan.py http://127.0.0.1:8766 /tmp/lifeos-e2e
 ```
 

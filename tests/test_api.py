@@ -35,8 +35,8 @@ def test_scripture(client):
     def read(chapter, iso):
         at = int(datetime.fromisoformat(iso).timestamp()*1000)
         return dict(run="matthew", book="Matthew", chapter=chapter, updated_at=at)
-    am = read(3, "2026-12-14T11:59:59-08:00")
-    pm = read(4, "2026-12-14T12:00:00-08:00")
+    am = read(3, "2026-12-14T11:59:59+00:00")
+    pm = read(4, "2026-12-14T12:00:00+00:00")
     def send(*events):
         return client.post('/api/sync', json={'scripture': events})
     assert len(send().json()['scripture']) == 2  # the two default tracks, no chapters read

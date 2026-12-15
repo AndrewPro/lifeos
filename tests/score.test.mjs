@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  MULTIPLIER, todayStr, addDays, mondayOf, scoreSeries, currentScore, streaks, sumRange,
+  MULTIPLIER, TZ, todayStr, addDays, mondayOf, scoreSeries, currentScore, streaks, sumRange,
 } from "../static/js/score.js";
 
 const bool = { kind: "bool" };
@@ -13,10 +13,10 @@ test("multiplier matches Loop daily habits", () => {
   assert.ok(Math.abs(MULTIPLIER - 0.948078) < 1e-6);
 });
 
-test("timezone: day boundary is Pacific", () => {
-  // 2026-12-15 05:00 UTC is still Dec 14 in Los Angeles
-  assert.equal(todayStr(new Date("2026-12-15T05:00:00Z")), "2026-12-14");
-  assert.equal(todayStr(new Date("2026-12-15T09:00:00Z")), "2026-12-15");
+test("timezone: day boundary follows TZ (UTC when unset)", () => {
+  assert.equal(TZ, "UTC");
+  assert.equal(todayStr(new Date("2026-12-14T23:59:00Z")), "2026-12-14");
+  assert.equal(todayStr(new Date("2026-12-15T00:01:00Z")), "2026-12-15");
 });
 
 test("date math across DST and months", () => {

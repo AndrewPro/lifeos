@@ -13,6 +13,7 @@ Three modes, picked with LIFEOS_AUTH:
 """
 import asyncio
 import hashlib
+import ipaddress
 import logging
 import os
 import secrets
@@ -37,6 +38,12 @@ CLIENT_ID = os.environ.get("OIDC_CLIENT_ID", "")
 CLIENT_SECRET = os.environ.get("OIDC_CLIENT_SECRET", "")
 SCOPES = os.environ.get("OIDC_SCOPES", "openid profile email offline_access")
 ALLOWED = {u.strip().lower() for u in os.environ.get("LIFEOS_ALLOWED_USERS", "").split(",") if u.strip()}
+# An empty allow-list means "anyone the provider (or proxy) signs in". That's only safe with a private
+# provider, so it has to be switched on explicitly.
+ALLOW_ANY = os.environ.get("LIFEOS_ALLOW_ANY_USER", "").strip().lower() in ("1", "true", "yes")
+# Proxy mode: only these peers may set the user header (IPs or CIDRs, e.g. your reverse proxy).
+TRUSTED_PROXIES = [ipaddress.ip_network(n.strip(), strict=False)
+                   for n in os.environ.get("LIFEOS_TRUSTED_PROXIES", "").split(",") if n.strip()]
 PROXY_HEADER = os.environ.get("LIFEOS_PROXY_USER_HEADER", "X-Forwarded-User")
 # Hard cap on a session even if the provider keeps refreshing it.
 MAX_AGE = int(os.environ.get("LIFEOS_SESSION_MAX_DAYS", "30")) * 86400
@@ -71,6 +78,11 @@ def validate_config():
             server_metadata_url=ISSUER + "/.well-known/openid-configuration",
             client_kwargs={"scope": SCOPES, "code_challenge_method": "S256"},
         )
+    if MODE in ("oidc", "proxy") and not ALLOWED and not ALLOW_ANY:
+        raise RuntimeError("Set LIFEOS_ALLOWED_USERS (who may sign in), or LIFEOS_ALLOW_ANY_USER=1 if every "
+                           "account your provider can sign in should get full access")
+    if MODE == "proxy" and not TRUSTED_PROXIES:
+        raise RuntimeError("LIFEOS_AUTH=proxy needs LIFEOS_TRUSTED_PROXIES (your reverse proxy's IP or subnet)")
     if MODE == "none":
         log.warning("LIFEOS_AUTH=none: anyone who can reach this server can read and change your data")
 
@@ -90,7 +102,10 @@ def _now() -> int:
 def _allowed(claims: dict) -> bool:
     if not ALLOWED:
         return True
-    names = {str(claims.get(k, "")).lower() for k in ("preferred_username", "email", "sub")}
+    names = {str(claims.get(k, "")).lower() for k in ("preferred_username", "sub")}
+    if claims.get("email_verified") is True:  # an unverified email could be anyone's
+        names.add(str(claims.get("email", "")).lower())
+    names.discard("")
     return bool(names & ALLOWED)
 
 
@@ -108,6 +123,15 @@ async def current_user(request: Request) -> str | None:
     if MODE == "none":
         return "local"
     if MODE == "proxy":
+        # The direct TCP peer. Uvicorn only rewrites it from X-Forwarded-For for FORWARDED_ALLOW_IPS
+        # (default 127.0.0.1), so another container can't spoof it with a header.
+        peer = request.client.host if request.client else ""
+        try:
+            trusted = any(ipaddress.ip_address(peer) in net for net in TRUSTED_PROXIES)
+        except ValueError:
+            trusted = False
+        if not trusted:
+            return None
         user = request.headers.get(PROXY_HEADER, "").strip()
         return user if user and (not ALLOWED or user.lower() in ALLOWED) else None
     raw = request.cookies.get(COOKIE)
@@ -187,7 +211,7 @@ async def callback(request: Request):
     username = claims.get("preferred_username") or claims.get("email") or claims["sub"]
     with db.session() as c:
         db.auth_create(c, _hash(raw), claims["sub"], username, token.get("refresh_token") or "",
-                       _now() + int(token.get("expires_in", 300)), token.get("id_token") or "")
+                       _now() + int(token.get("expires_in", 300)), token.get("id_token") or "", MAX_AGE)
     resp = RedirectResponse(request.session.pop("next", "/"), 303)
     resp.set_cookie(COOKIE, raw, max_age=MAX_AGE, httponly=True, secure=SECURE, samesite="lax", path="/")
     return resp

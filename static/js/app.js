@@ -2,7 +2,7 @@ import { scripture, bindScripture } from "./scripture.js";
 import { Store } from "./store.js";
 import { initUpdates } from "./updates.js";
 import {
-  todayStr, addDays, parse, weekday, mondayOf, daysBetween,
+  TZ, todayStr, addDays, parse, weekday, mondayOf, daysBetween,
   scoreSeries, currentScore, streaks, sumRange, isSuccess,
 } from "./score.js";
 import { inPlan, weekOf, runFor, liftFor, isPlannedRest, daysToRace, phaseOf, weekDays, dayKey } from "./plan.js";
@@ -324,7 +324,7 @@ function viewPlan() {
   return `
     <header class="top"><div><div class="eyebrow">LifeOS</div><h1>Plan</h1></div></header>
     ${scripture(store,"plan",today)}${reading("plan",today)}
-    <h2 class="sec-title pad">Road to 26.2</h2>
+    <h2 class="sec-title pad">Road to ${esc(String(plan.race.distance_mi ?? plan.race.name))}</h2>
     ${trainingSection(today,true) || countdownCard(plan,today,true)}
     <section class="panel">
       <div class="sec-row"><h2>Weekly miles</h2><span class="sub"><i class="lg plan"></i>plan <i class="lg act"></i>logged</span></div>
@@ -335,7 +335,7 @@ function viewPlan() {
     <section class="panel"><h2>Rules</h2><ul class="rules">${plan.rules.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <p class="tr-floor">${esc(plan.floor)}</p><p class="sub">${esc(plan.morning)}</p></section>
     <h2 class="sec-title pad">Lifts</h2>${lifts}
-    <h2 class="sec-title pad">All 18 weeks</h2><section class="weeks">${weeks}</section>
+    <h2 class="sec-title pad">All ${plan.weeks.length} weeks</h2><section class="weeks">${weeks}</section>
     <p class="hint">Goal: ${esc(plan.race.goal)}</p>
     <p class="hint"><a href="${esc(plan.race.url)}" target="_blank" rel="noopener noreferrer">Race site & registration</a> · plan updated ${esc(plan.updated)}</p>
     ${accountPanel()}`;
@@ -673,7 +673,7 @@ async function refreshInsights() {
     if (["today", "plan", "progress"].includes(route()[0])) safeRender();
   } catch { /* Offline: checkoffs and the saved book still work. */ }
 }
-const syncLabel = stamp => stamp ? `Synced ${esc(new Date(stamp).toLocaleString("en-US", {timeZone:"America/Los_Angeles", month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))} PT` : "Not synced";
+const syncLabel = stamp => stamp ? `Synced ${esc(new Date(stamp).toLocaleString("en-US", {timeZone:TZ, month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}))}` : "Not synced";
 const bookKey = day => `lifeos:book:${mondayOf(day)}`;
 function reading(view, today) {
   const books = insights.books || [];

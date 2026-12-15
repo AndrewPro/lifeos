@@ -1,7 +1,8 @@
 // LifeOS scoring: Loop Habit Tracker's habit-strength formula + streaks/totals.
 // Pure functions over plain data so they can be unit-tested in Node.
 
-export const TZ = "America/Los_Angeles";
+// The server sets <html data-tz> from LIFEOS_TZ; Node tests can set globalThis.LIFEOS_TZ.
+export const TZ = globalThis.LIFEOS_TZ || globalThis.document?.documentElement?.dataset?.tz || "UTC";
 
 // ---- dates (all YYYY-MM-DD strings, arithmetic in UTC to dodge DST) ----------
 export function todayStr(now = new Date()) {

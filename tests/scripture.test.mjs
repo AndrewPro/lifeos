@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { slot, tracks } from '../static/js/scripture.js';
+// The zone is read when the modules load, so set it first (the browser gets it from <html data-tz>).
+globalThis.LIFEOS_TZ = 'America/New_York';
+const { slot, tracks } = await import('../static/js/scripture.js');
 
-test('Pacific boundaries including summer and UTC rollover', () => {
+test('local noon and midnight boundaries, including summer time and UTC rollover', () => {
   for (const [iso, day, id] of [
-    ['2026-07-01T18:59Z', '2026-07-01', 'bible-am'],
-    ['2026-07-01T19:00Z', '2026-07-01', 'bible-pm'],
-    ['2026-12-14T07:59Z', '2026-12-13', 'bible-pm'],
-    ['2026-12-14T08:00Z', '2026-12-14', 'bible-am'],
+    ['2026-07-01T15:59Z', '2026-07-01', 'bible-am'],
+    ['2026-07-01T16:00Z', '2026-07-01', 'bible-pm'],
+    ['2026-12-14T04:59Z', '2026-12-13', 'bible-pm'],
+    ['2026-12-14T05:00Z', '2026-12-14', 'bible-am'],
   ]) assert.deepEqual(slot(Date.parse(iso)), {day, habit_id:id});
 });
 

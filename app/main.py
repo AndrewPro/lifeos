@@ -1,5 +1,6 @@
 """LifeOS API + static PWA host."""
 import csv
+import html
 import io
 import json
 import os
@@ -8,7 +9,7 @@ from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -200,12 +201,12 @@ def export_csv():
 def export_scripture():
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow(["book", "chapter", "pacific", "run"])
+    writer.writerow(["book", "chapter", "local_time", "run"])
     with db.session() as c:
         for e in c.execute("SELECT * FROM scripture WHERE chapter>0 AND NOT deleted ORDER BY updated_at"):
             stamp = e["imported_day"] or ""
             if e["updated_at"] >= 1000000000000:
-                stamp = bible.datetime.fromtimestamp(e["updated_at"]/1000, bible.PACIFIC).isoformat()
+                stamp = bible.datetime.fromtimestamp(e["updated_at"]/1000, bible.LOCAL_TZ).isoformat()
             writer.writerow([e["book"], e["chapter"], stamp, "run:" + e["run"]])
     return Response(buf.getvalue(), media_type="text/csv",
                     headers={"Content-Disposition": 'attachment; filename="lifeos-scripture.csv"'})
@@ -231,7 +232,10 @@ def export_lifts_csv():
 
 @app.api_route("/", methods=["GET", "HEAD"])
 def index():
-    return FileResponse(os.path.join(STATIC, "index.html"), headers={"Cache-Control": "no-cache"})
+    # The client computes "today" and streaks in the same zone as the server (LIFEOS_TZ).
+    with open(os.path.join(STATIC, "index.html"), encoding="utf-8") as f:
+        body = f.read().replace('<html lang="en">', f'<html lang="en" data-tz="{html.escape(bible.TZ_NAME)}">', 1)
+    return HTMLResponse(body, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/sw.js")
